@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Affordability Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+            color: #333;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 1.2em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #444;
+        }
+        input[type="number"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        .input-with-prefix {
+            display: flex;
+            align-items: stretch;
+        }
+        .input-prefix, .input-suffix {
+            background: #eee;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            color: #666;
+            font-weight: 500;
+        }
+        .input-prefix {
+            border-radius: 4px 0 0 4px;
+            border-right: none;
+        }
+        .input-suffix {
+            border-radius: 0 4px 4px 0;
+            border-left: none;
+        }
+        .input-with-prefix input {
+            border-radius: 0 4px 4px 0;
+            flex: 1;
+        }
+        .input-with-suffix input {
+            border-radius: 4px 0 0 4px;
+            flex: 1;
+        }
+        .input-with-both input {
+            border-radius: 0;
+        }
+        .row {
+            display: flex;
+            gap: 20px;
+        }
+        .row .form-group {
+            flex: 1;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        #results {
+            display: none;
+        }
+        .result-header {
+            text-align: center;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            padding: 30px;
+            border-radius: 8px 8px 0 0;
+            margin: -20px -20px 20px -20px;
+        }
+        .result-header h2 {
+            margin: 0;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+        }
+        .home-price {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        .breakdown-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .breakdown-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .breakdown-table td:last-child {
+            text-align: right;
+            font-weight: 500;
+        }
+        .breakdown-table tr.total {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        .breakdown-table tr.total td {
+            border-bottom: none;
+            padding: 15px 10px;
+        }
+        .dti-indicator {
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .dti-excellent { background: #d4edda; color: #155724; }
+        .dti-good { background: #d1ecf1; color: #0c5460; }
+        .dti-moderate { background: #fff3cd; color: #856404; }
+        .dti-high { background: #f8d7da; color: #721c24; }
+        .disclaimer {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #856404;
+        }
+        .disclaimer ul {
+            margin: 10px 0 0 0;
+            padding-left: 20px;
+        }
+        .calculated-value {
+            color: #3498db;
+            font-weight: 500;
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .breakdown-table tr.highlight-good td {
+            background: #d4edda;
+        }
+        .breakdown-table tr.highlight-neutral td {
+            background: #fff3cd;
+        }
+        h3 {
+            color: #2c3e50;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        @media (max-width: 600px) {
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Home Affordability Calculator</h1>
+    <p class="subtitle">Calculate the maximum home price you can afford while maintaining your desired monthly cash flow</p>
+
+    <form id="calculator">
+        <div class="section">
+            <h2>Income Information</h2>
+            <div class="row">
+                <div class="form-group">
+                    <label for="cashIncome">Monthly Cash Income (after tax)</label>
+                    <div class="input-with-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="cashIncome" value="8000" min="0" step="100" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="rsuIncome">Monthly RSU Income (vested value)</label>
+                    <div class="input-with-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="rsuIncome" value="2000" min="0" step="100">
+                    </div>
+                </div>
+            </div>
+            <div class="calculated-value" id="totalIncomeDisplay">Total Monthly Income: $10,000.00</div>
+        </div>
+
+        <div class="section">
+            <h2>Credit & Financial Goals</h2>
+            <div class="row">
+                <div class="form-group">
+                    <label for="creditScore">Credit Score</label>
+                    <input type="number" id="creditScore" value="750" min="300" max="850" required>
+                </div>
+                <div class="form-group">
+                    <label for="netCashFlow">Desired Net Monthly Cash Flow</label>
+                    <div class="input-with-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="netCashFlow" value="4000" min="0" step="100" required>
+                    </div>
+                </div>
+            </div>
+            <div class="calculated-value" id="availableDisplay">Available for Housing: $6,000.00/month</div>
+        </div>
+
+        <div class="section">
+            <h2>Down Payment</h2>
+            <div class="row">
+                <div class="form-group">
+                    <label for="dpType">Down Payment Type</label>
+                    <select id="dpType">
+                        <option value="percent">Percentage of Home Price</option>
+                        <option value="amount">Fixed Dollar Amount</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="downPayment" id="dpLabel">Down Payment Percentage</label>
+                    <div class="input-with-suffix" id="dpInputWrapper">
+                        <input type="number" id="downPayment" value="20" min="0" max="100" step="0.5" required>
+                        <span class="input-suffix" id="dpSuffix">%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Loan Details</h2>
+            <div class="row">
+                <div class="form-group">
+                    <label for="loanTerm">Loan Term</label>
+                    <select id="loanTerm">
+                        <option value="30">30 years</option>
+                        <option value="20">20 years</option>
+                        <option value="15">15 years</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="state">State</label>
+                    <select id="state">
+                        <option value="al">Alabama</option>
+                        <option value="ak">Alaska</option>
+                        <option value="az">Arizona</option>
+                        <option value="ar">Arkansas</option>
+                        <option value="ca" selected>California</option>
+                        <option value="co">Colorado</option>
+                        <option value="ct">Connecticut</option>
+                        <option value="de">Delaware</option>
+                        <option value="dc">District of Columbia</option>
+                        <option value="fl">Florida</option>
+                        <option value="ga">Georgia</option>
+                        <option value="hi">Hawaii</option>
+                        <option value="id">Idaho</option>
+                        <option value="il">Illinois</option>
+                        <option value="in">Indiana</option>
+                        <option value="ia">Iowa</option>
+                        <option value="ks">Kansas</option>
+                        <option value="ky">Kentucky</option>
+                        <option value="la">Louisiana</option>
+                        <option value="me">Maine</option>
+                        <option value="md">Maryland</option>
+                        <option value="ma">Massachusetts</option>
+                        <option value="mi">Michigan</option>
+                        <option value="mn">Minnesota</option>
+                        <option value="ms">Mississippi</option>
+                        <option value="mo">Missouri</option>
+                        <option value="mt">Montana</option>
+                        <option value="ne">Nebraska</option>
+                        <option value="nv">Nevada</option>
+                        <option value="nh">New Hampshire</option>
+                        <option value="nj">New Jersey</option>
+                        <option value="nm">New Mexico</option>
+                        <option value="ny">New York</option>
+                        <option value="nc">North Carolina</option>
+                        <option value="nd">North Dakota</option>
+                        <option value="oh">Ohio</option>
+                        <option value="ok">Oklahoma</option>
+                        <option value="or">Oregon</option>
+                        <option value="pa">Pennsylvania</option>
+                        <option value="ri">Rhode Island</option>
+                        <option value="sc">South Carolina</option>
+                        <option value="sd">South Dakota</option>
+                        <option value="tn">Tennessee</option>
+                        <option value="tx">Texas</option>
+                        <option value="ut">Utah</option>
+                        <option value="vt">Vermont</option>
+                        <option value="va">Virginia</option>
+                        <option value="wa">Washington</option>
+                        <option value="wv">West Virginia</option>
+                        <option value="wi">Wisconsin</option>
+                        <option value="wy">Wyoming</option>
+                    </select>
+                </div>
+            </div>
+            <div class="calculated-value" id="taxRateDisplay">Estimated Property Tax Rate: 0.74%</div>
+        </div>
+
+        <div class="section">
+            <h2>Additional Costs</h2>
+            <div class="row">
+                <div class="form-group">
+                    <label for="hoa">Monthly HOA Fees</label>
+                    <div class="input-with-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="hoa" value="0" min="0" step="25">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="maintenance">Maintenance Reserve (% of home value/year)</label>
+                    <div class="input-with-suffix">
+                        <input type="number" id="maintenance" value="1" min="0" max="5" step="0.1">
+                        <span class="input-suffix">%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label for="utilities">Estimated Monthly Utilities</label>
+                    <div class="input-with-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="utilities" value="250" min="0" step="25">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="closingCostPercent">Closing Costs (% of home price)</label>
+                    <div class="input-with-suffix">
+                        <input type="number" id="closingCostPercent" value="3" min="0" max="10" step="0.5">
+                        <span class="input-suffix">%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Tax Information</h2>
+            <div class="row">
+                <div class="form-group">
+                    <label for="marginalTaxRate">Marginal Tax Rate (Federal + State)</label>
+                    <div class="input-with-suffix">
+                        <input type="number" id="marginalTaxRate" value="32" min="0" max="60" step="1">
+                        <span class="input-suffix">%</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="filingStatus">Filing Status</label>
+                    <select id="filingStatus">
+                        <option value="single">Single</option>
+                        <option value="married" selected>Married Filing Jointly</option>
+                        <option value="head">Head of Household</option>
+                    </select>
+                </div>
+            </div>
+            <div class="calculated-value" id="standardDeductionDisplay">Standard Deduction: $29,200 (2024)</div>
+        </div>
+
+        <div class="section">
+            <h2>Loan Qualification</h2>
+            <div class="row">
+                <div class="form-group">
+                    <label for="maxDTI">Maximum Debt-to-Income Ratio</label>
+                    <div class="input-with-suffix">
+                        <input type="number" id="maxDTI" value="43" min="20" max="60" step="1">
+                        <span class="input-suffix">%</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <div class="calculated-value" style="margin-top: 10px;">
+                        43% is the standard limit for qualified mortgages.<br>
+                        Some lenders may allow up to 50% with compensating factors.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit">Calculate Affordability</button>
+    </form>
+
+    <div id="results" class="section">
+        <div class="result-header">
+            <h2>Maximum Affordable Home</h2>
+            <div class="home-price" id="homePrice">$0</div>
+            <div id="mortgageRate">Estimated Rate: 0%</div>
+        </div>
+
+        <h3>Purchase Details</h3>
+        <table class="breakdown-table">
+            <tr>
+                <td>Down Payment</td>
+                <td id="downPaymentResult">$0 (20%)</td>
+            </tr>
+            <tr>
+                <td>Loan Amount</td>
+                <td id="loanAmount">$0</td>
+            </tr>
+            <tr>
+                <td>Estimated Closing Costs</td>
+                <td id="closingCosts">$0</td>
+            </tr>
+            <tr class="total">
+                <td>Total Cash Needed at Closing</td>
+                <td id="totalCashNeeded">$0</td>
+            </tr>
+        </table>
+
+        <h3>Monthly Cost Breakdown</h3>
+        <table class="breakdown-table">
+            <tr>
+                <td>Principal & Interest</td>
+                <td id="monthlyPI">$0</td>
+            </tr>
+            <tr>
+                <td>Property Tax</td>
+                <td id="monthlyTax">$0</td>
+            </tr>
+            <tr>
+                <td>PMI</td>
+                <td id="monthlyPMI">$0</td>
+            </tr>
+            <tr>
+                <td>Home Insurance</td>
+                <td id="monthlyInsurance">$0</td>
+            </tr>
+            <tr>
+                <td>HOA Fees</td>
+                <td id="monthlyHOA">$0</td>
+            </tr>
+            <tr>
+                <td>Maintenance Reserve</td>
+                <td id="monthlyMaintenance">$0</td>
+            </tr>
+            <tr>
+                <td>Utilities</td>
+                <td id="monthlyUtilities">$0</td>
+            </tr>
+            <tr class="total">
+                <td>Total Monthly Housing</td>
+                <td id="monthlyTotal">$0</td>
+            </tr>
+        </table>
+
+        <h3>Tax Benefits (Estimated)</h3>
+        <table class="breakdown-table">
+            <tr>
+                <td>Annual Mortgage Interest (Year 1)</td>
+                <td id="annualInterest">$0</td>
+            </tr>
+            <tr>
+                <td>Annual Property Tax</td>
+                <td id="annualPropertyTax">$0</td>
+            </tr>
+            <tr>
+                <td>Total Itemized Deductions</td>
+                <td id="totalItemized">$0</td>
+            </tr>
+            <tr>
+                <td>Standard Deduction</td>
+                <td id="standardDeduction">$0</td>
+            </tr>
+            <tr>
+                <td>Deduction Benefit Over Standard</td>
+                <td id="deductionBenefit">$0</td>
+            </tr>
+            <tr class="total">
+                <td>Estimated Monthly Tax Savings</td>
+                <td id="monthlyTaxSavings">$0</td>
+            </tr>
+        </table>
+
+        <h3>Cash Flow Summary</h3>
+        <table class="breakdown-table">
+            <tr>
+                <td>Total Monthly Income</td>
+                <td id="summaryIncome">$0</td>
+            </tr>
+            <tr>
+                <td>Total Housing Costs</td>
+                <td id="summaryHousing">$0</td>
+            </tr>
+            <tr>
+                <td>Estimated Tax Savings</td>
+                <td id="summaryTaxSavings">$0</td>
+            </tr>
+            <tr class="total">
+                <td>Net Monthly Housing Cost</td>
+                <td id="netHousingCost">$0</td>
+            </tr>
+            <tr class="total">
+                <td>Remaining Cash Flow (after tax benefit)</td>
+                <td id="summaryCashFlow">$0</td>
+            </tr>
+        </table>
+
+        <div class="dti-indicator" id="dtiIndicator">
+            <strong>Debt-to-Income Ratio: <span id="dtiValue">0%</span></strong>
+            <div id="dtiMessage"></div>
+        </div>
+
+        <div class="disclaimer">
+            <strong>Important Disclaimers:</strong>
+            <ul>
+                <li>This is an ESTIMATE only. Actual costs may vary.</li>
+                <li>Mortgage rates change daily - check current rates with lenders.</li>
+                <li>Home price is capped to keep DTI at or below your specified limit.</li>
+                <li>Tax savings assume you itemize deductions; consult a tax professional.</li>
+                <li>SALT deduction is capped at $40,000 for federal taxes (2025 law).</li>
+                <li>Consult a mortgage professional for accurate quotes.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Property tax rates by state
+        const stateTaxRates = {
+            'al': 0.41, 'ak': 1.19, 'az': 0.62, 'ar': 0.62, 'ca': 0.74,
+            'co': 0.51, 'ct': 2.14, 'de': 0.57, 'fl': 0.89, 'ga': 0.92,
+            'hi': 0.28, 'id': 0.69, 'il': 2.27, 'in': 0.85, 'ia': 1.57,
+            'ks': 1.41, 'ky': 0.86, 'la': 0.55, 'me': 1.36, 'md': 1.09,
+            'ma': 1.23, 'mi': 1.54, 'mn': 1.12, 'ms': 0.81, 'mo': 0.97,
+            'mt': 0.84, 'ne': 1.73, 'nv': 0.60, 'nh': 2.18, 'nj': 2.49,
+            'nm': 0.80, 'ny': 1.72, 'nc': 0.84, 'nd': 0.98, 'oh': 1.56,
+            'ok': 0.90, 'or': 0.97, 'pa': 1.58, 'ri': 1.63, 'sc': 0.57,
+            'sd': 1.31, 'tn': 0.71, 'tx': 1.80, 'ut': 0.63, 'vt': 1.90,
+            'va': 0.82, 'wa': 0.98, 'wv': 0.58, 'wi': 1.85, 'wy': 0.61,
+            'dc': 0.56
+        };
+
+        // Insurance multipliers by state
+        const insuranceMultipliers = {
+            'fl': 1.8, 'la': 1.7, 'ok': 1.6, 'tx': 1.5, 'ks': 1.4,
+            'co': 1.3, 'ne': 1.3, 'ms': 1.3, 'ar': 1.2, 'ky': 1.2,
+            'al': 1.2, 'mn': 1.1, 'mo': 1.1, 'sd': 1.1, 'nd': 1.1,
+            'ca': 1.0, 'ny': 0.95, 'nj': 0.95, 'wa': 0.85, 'or': 0.85,
+            'ut': 0.80, 'hi': 0.75, 'vt': 0.75, 'nh': 0.75, 'me': 0.75
+        };
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function formatCurrencyDecimal(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        function estimateMortgageRate(creditScore, loanTerm, downPaymentPercent) {
+            const baseRate30yr = 6.75;
+
+            let baseRate;
+            if (loanTerm === 15) {
+                baseRate = baseRate30yr - 0.625;
+            } else if (loanTerm === 20) {
+                baseRate = baseRate30yr - 0.375;
+            } else {
+                baseRate = baseRate30yr;
+            }
+
+            let creditAdjustment;
+            if (creditScore >= 780) creditAdjustment = -0.25;
+            else if (creditScore >= 760) creditAdjustment = 0.0;
+            else if (creditScore >= 740) creditAdjustment = 0.125;
+            else if (creditScore >= 720) creditAdjustment = 0.25;
+            else if (creditScore >= 700) creditAdjustment = 0.5;
+            else if (creditScore >= 680) creditAdjustment = 0.75;
+            else if (creditScore >= 660) creditAdjustment = 1.0;
+            else if (creditScore >= 640) creditAdjustment = 1.5;
+            else creditAdjustment = 2.0;
+
+            let dpAdjustment;
+            if (downPaymentPercent >= 25) dpAdjustment = -0.125;
+            else if (downPaymentPercent >= 20) dpAdjustment = 0.0;
+            else if (downPaymentPercent >= 15) dpAdjustment = 0.125;
+            else if (downPaymentPercent >= 10) dpAdjustment = 0.25;
+            else if (downPaymentPercent >= 5) dpAdjustment = 0.375;
+            else dpAdjustment = 0.5;
+
+            return Math.round((baseRate + creditAdjustment + dpAdjustment) * 1000) / 1000;
+        }
+
+        function calculateMonthlyMortgage(principal, annualRate, years) {
+            if (annualRate === 0) {
+                return principal / (years * 12);
+            }
+            const monthlyRate = annualRate / 100 / 12;
+            const numPayments = years * 12;
+            return principal * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) /
+                   (Math.pow(1 + monthlyRate, numPayments) - 1);
+        }
+
+        function calculatePMI(loanAmount, homeValue, creditScore) {
+            const ltv = (loanAmount / homeValue) * 100;
+            if (ltv <= 80) return 0;
+
+            let basePMI;
+            if (ltv <= 85) basePMI = 0.30;
+            else if (ltv <= 90) basePMI = 0.50;
+            else if (ltv <= 95) basePMI = 0.70;
+            else basePMI = 0.90;
+
+            let creditMult;
+            if (creditScore >= 760) creditMult = 0.7;
+            else if (creditScore >= 740) creditMult = 0.85;
+            else if (creditScore >= 720) creditMult = 1.0;
+            else if (creditScore >= 700) creditMult = 1.2;
+            else if (creditScore >= 680) creditMult = 1.5;
+            else creditMult = 2.0;
+
+            const annualPMIRate = basePMI * creditMult;
+            return (loanAmount * annualPMIRate / 100) / 12;
+        }
+
+        function calculateHomeInsurance(homeValue, state) {
+            const multiplier = insuranceMultipliers[state] || 1.0;
+            const baseRate = 0.0035;
+            return (homeValue * baseRate * multiplier) / 12;
+        }
+
+        // Standard deductions for 2024
+        const standardDeductions = {
+            'single': 14600,
+            'married': 29200,
+            'head': 21900
+        };
+
+        // SALT cap for federal deduction (raised to $40,000 under "One Big Beautiful Bill" 2025)
+        const SALT_CAP = 40000;
+
+        function calculateFirstYearInterest(loanAmount, annualRate) {
+            // Approximate first year interest (slightly less than full year due to principal paydown)
+            // Using average of month 1 and month 12 interest
+            const monthlyRate = annualRate / 100 / 12;
+            let balance = loanAmount;
+            let totalInterest = 0;
+
+            for (let month = 0; month < 12; month++) {
+                const monthInterest = balance * monthlyRate;
+                totalInterest += monthInterest;
+                const monthlyPayment = calculateMonthlyMortgage(loanAmount, annualRate, 30);
+                balance -= (monthlyPayment - monthInterest);
+            }
+
+            return totalInterest;
+        }
+
+        function calculateTaxBenefit(loanAmount, mortgageRate, annualPropertyTax, filingStatus, marginalTaxRate) {
+            const annualInterest = calculateFirstYearInterest(loanAmount, mortgageRate);
+
+            // SALT deduction is capped at $10,000
+            const saltDeduction = Math.min(annualPropertyTax, SALT_CAP);
+
+            // Total itemized deductions (simplified - just mortgage interest + SALT)
+            const totalItemized = annualInterest + saltDeduction;
+
+            const standardDeduction = standardDeductions[filingStatus];
+
+            // Only benefit if itemizing is better than standard deduction
+            const deductionBenefit = Math.max(0, totalItemized - standardDeduction);
+
+            // Annual tax savings
+            const annualTaxSavings = deductionBenefit * (marginalTaxRate / 100);
+
+            return {
+                annualInterest,
+                annualPropertyTax,
+                saltDeduction,
+                totalItemized,
+                standardDeduction,
+                deductionBenefit,
+                annualTaxSavings,
+                monthlyTaxSavings: annualTaxSavings / 12
+            };
+        }
+
+        function findMaxHomePrice(params) {
+            const { availableMonthly, downPaymentAmount, downPaymentIsPercent,
+                    mortgageRate, loanTerm, propertyTaxRate, state,
+                    creditScore, hoaMonthly, maintenancePercent, utilitiesMonthly,
+                    totalIncome, closingCostPercent, filingStatus, marginalTaxRate, maxDTI } = params;
+
+            let low = 50000;
+            let high = 5000000;
+            const tolerance = 1000;
+            let bestResult = null;
+
+            while (high - low > tolerance) {
+                const mid = (low + high) / 2;
+                const homePrice = mid;
+
+                let dp, dpPercent;
+                if (downPaymentIsPercent) {
+                    dp = homePrice * (downPaymentAmount / 100);
+                    dpPercent = downPaymentAmount;
+                } else {
+                    dp = downPaymentAmount;
+                    dpPercent = homePrice > 0 ? (dp / homePrice) * 100 : 0;
+                }
+
+                const loanAmount = homePrice - dp;
+                if (loanAmount <= 0) {
+                    high = mid;
+                    continue;
+                }
+
+                const mortgage = calculateMonthlyMortgage(loanAmount, mortgageRate, loanTerm);
+                const propertyTax = (homePrice * propertyTaxRate / 100) / 12;
+                const pmi = calculatePMI(loanAmount, homePrice, creditScore);
+                const insurance = calculateHomeInsurance(homePrice, state);
+                const maintenance = (homePrice * maintenancePercent / 100) / 12;
+                const closingCosts = homePrice * (closingCostPercent / 100);
+
+                const totalMonthly = mortgage + propertyTax + pmi + insurance + hoaMonthly + maintenance + utilitiesMonthly;
+
+                // Calculate DTI (housing costs / gross income)
+                // Note: For DTI, lenders typically use PITI (Principal, Interest, Taxes, Insurance) + HOA
+                const pitiHoa = mortgage + propertyTax + insurance + pmi + hoaMonthly;
+                const dti = (pitiHoa / totalIncome) * 100;
+
+                // Check both budget constraint AND DTI constraint
+                const withinBudget = totalMonthly <= availableMonthly;
+                const withinDTI = dti <= maxDTI;
+
+                if (withinBudget && withinDTI) {
+                    low = mid;
+
+                    // Calculate tax benefits
+                    const annualPropertyTax = homePrice * propertyTaxRate / 100;
+                    const taxBenefit = calculateTaxBenefit(loanAmount, mortgageRate, annualPropertyTax, filingStatus, marginalTaxRate);
+
+                    bestResult = {
+                        homePrice,
+                        downPayment: dp,
+                        downPaymentPercent: dpPercent,
+                        loanAmount,
+                        mortgagePayment: mortgage,
+                        propertyTax,
+                        pmi,
+                        insurance,
+                        hoa: hoaMonthly,
+                        maintenance,
+                        utilities: utilitiesMonthly,
+                        totalMonthly,
+                        closingCosts,
+                        totalCashNeeded: dp + closingCosts,
+                        dti,
+                        taxBenefit
+                    };
+                } else {
+                    high = mid;
+                }
+            }
+
+            return bestResult;
+        }
+
+        // Update displays on input change
+        function updateDisplays() {
+            const cashIncome = parseFloat(document.getElementById('cashIncome').value) || 0;
+            const rsuIncome = parseFloat(document.getElementById('rsuIncome').value) || 0;
+            const totalIncome = cashIncome + rsuIncome;
+            const netCashFlow = parseFloat(document.getElementById('netCashFlow').value) || 0;
+            const state = document.getElementById('state').value;
+            const filingStatus = document.getElementById('filingStatus').value;
+
+            document.getElementById('totalIncomeDisplay').textContent =
+                `Total Monthly Income: ${formatCurrencyDecimal(totalIncome)}`;
+
+            document.getElementById('availableDisplay').textContent =
+                `Available for Housing: ${formatCurrencyDecimal(totalIncome - netCashFlow)}/month`;
+
+            const taxRate = stateTaxRates[state] || 1.1;
+            document.getElementById('taxRateDisplay').textContent =
+                `Estimated Property Tax Rate: ${taxRate}%`;
+
+            const stdDeduction = standardDeductions[filingStatus];
+            document.getElementById('standardDeductionDisplay').textContent =
+                `Standard Deduction: ${formatCurrency(stdDeduction)} (2024)`;
+        }
+
+        // Handle down payment type change
+        document.getElementById('dpType').addEventListener('change', function() {
+            const isPercent = this.value === 'percent';
+            const dpLabel = document.getElementById('dpLabel');
+            const dpSuffix = document.getElementById('dpSuffix');
+            const dpInput = document.getElementById('downPayment');
+            const dpWrapper = document.getElementById('dpInputWrapper');
+
+            if (isPercent) {
+                dpLabel.textContent = 'Down Payment Percentage';
+                dpSuffix.textContent = '%';
+                dpInput.value = '20';
+                dpInput.max = '100';
+                dpWrapper.className = 'input-with-suffix';
+            } else {
+                dpLabel.textContent = 'Down Payment Amount';
+                dpSuffix.textContent = '';
+                dpWrapper.innerHTML = '<span class="input-prefix">$</span>' +
+                    '<input type="number" id="downPayment" value="100000" min="0" step="1000" required>';
+                dpWrapper.className = 'input-with-prefix';
+            }
+        });
+
+        // Add event listeners for live updates
+        ['cashIncome', 'rsuIncome', 'netCashFlow', 'state', 'filingStatus'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateDisplays);
+            document.getElementById(id).addEventListener('change', updateDisplays);
+        });
+
+        // Form submission
+        document.getElementById('calculator').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const cashIncome = parseFloat(document.getElementById('cashIncome').value) || 0;
+            const rsuIncome = parseFloat(document.getElementById('rsuIncome').value) || 0;
+            const totalIncome = cashIncome + rsuIncome;
+            const creditScore = parseInt(document.getElementById('creditScore').value) || 750;
+            const netCashFlow = parseFloat(document.getElementById('netCashFlow').value) || 0;
+            const dpType = document.getElementById('dpType').value;
+            const downPayment = parseFloat(document.getElementById('downPayment').value) || 0;
+            const downPaymentIsPercent = dpType === 'percent';
+            const loanTerm = parseInt(document.getElementById('loanTerm').value);
+            const state = document.getElementById('state').value;
+            const hoa = parseFloat(document.getElementById('hoa').value) || 0;
+            const maintenance = parseFloat(document.getElementById('maintenance').value) || 1;
+            const utilities = parseFloat(document.getElementById('utilities').value) || 0;
+            const closingCostPercent = parseFloat(document.getElementById('closingCostPercent').value) || 3;
+            const marginalTaxRate = parseFloat(document.getElementById('marginalTaxRate').value) || 32;
+            const filingStatus = document.getElementById('filingStatus').value;
+            const maxDTI = parseFloat(document.getElementById('maxDTI').value) || 43;
+
+            const availableForHousing = totalIncome - netCashFlow;
+
+            if (availableForHousing <= 0) {
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('results').innerHTML =
+                    '<div class="error">Your desired cash flow exceeds your income. Please adjust your inputs.</div>';
+                return;
+            }
+
+            const propertyTaxRate = stateTaxRates[state] || 1.1;
+            const tempDpPercent = downPaymentIsPercent ? downPayment : 20;
+            const mortgageRate = estimateMortgageRate(creditScore, loanTerm, tempDpPercent);
+
+            const results = findMaxHomePrice({
+                availableMonthly: availableForHousing,
+                downPaymentAmount: downPayment,
+                downPaymentIsPercent,
+                mortgageRate,
+                loanTerm,
+                propertyTaxRate,
+                state,
+                creditScore,
+                hoaMonthly: hoa,
+                maintenancePercent: maintenance,
+                utilitiesMonthly: utilities,
+                totalIncome,
+                closingCostPercent,
+                filingStatus,
+                marginalTaxRate,
+                maxDTI
+            });
+
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+
+            if (!results) {
+                resultsDiv.innerHTML =
+                    '<div class="error">Unable to find an affordable home with the given parameters. ' +
+                    'Consider increasing income, reducing desired cash flow, or increasing down payment.</div>';
+                return;
+            }
+
+            // Update results
+            document.getElementById('homePrice').textContent = formatCurrency(results.homePrice);
+            document.getElementById('mortgageRate').textContent = `Estimated Rate: ${mortgageRate.toFixed(3)}%`;
+            document.getElementById('downPaymentResult').textContent =
+                `${formatCurrency(results.downPayment)} (${results.downPaymentPercent.toFixed(1)}%)`;
+            document.getElementById('loanAmount').textContent = formatCurrency(results.loanAmount);
+            document.getElementById('closingCosts').textContent = formatCurrency(results.closingCosts);
+            document.getElementById('totalCashNeeded').textContent = formatCurrency(results.totalCashNeeded);
+            document.getElementById('monthlyPI').textContent = formatCurrencyDecimal(results.mortgagePayment);
+            document.getElementById('monthlyTax').textContent = formatCurrencyDecimal(results.propertyTax);
+            document.getElementById('monthlyPMI').textContent =
+                results.pmi === 0 ? '$0 (none - 20%+ down)' : formatCurrencyDecimal(results.pmi);
+            document.getElementById('monthlyInsurance').textContent = formatCurrencyDecimal(results.insurance);
+            document.getElementById('monthlyHOA').textContent = formatCurrencyDecimal(results.hoa);
+            document.getElementById('monthlyMaintenance').textContent = formatCurrencyDecimal(results.maintenance);
+            document.getElementById('monthlyUtilities').textContent = formatCurrencyDecimal(results.utilities);
+            document.getElementById('monthlyTotal').textContent = formatCurrencyDecimal(results.totalMonthly);
+
+            // Tax benefits section
+            const tb = results.taxBenefit;
+            document.getElementById('annualInterest').textContent = formatCurrency(tb.annualInterest);
+            document.getElementById('annualPropertyTax').textContent =
+                `${formatCurrency(tb.annualPropertyTax)}` + (tb.annualPropertyTax > SALT_CAP ? ` (capped at ${formatCurrency(SALT_CAP)})` : '');
+            document.getElementById('totalItemized').textContent = formatCurrency(tb.totalItemized);
+            document.getElementById('standardDeduction').textContent = formatCurrency(tb.standardDeduction);
+            document.getElementById('deductionBenefit').textContent =
+                tb.deductionBenefit > 0 ? formatCurrency(tb.deductionBenefit) : '$0 (standard deduction is better)';
+            document.getElementById('monthlyTaxSavings').textContent =
+                tb.monthlyTaxSavings > 0 ? formatCurrencyDecimal(tb.monthlyTaxSavings) : '$0';
+
+            // Cash flow summary
+            document.getElementById('summaryIncome').textContent = formatCurrencyDecimal(totalIncome);
+            document.getElementById('summaryHousing').textContent = formatCurrencyDecimal(results.totalMonthly);
+            document.getElementById('summaryTaxSavings').textContent =
+                tb.monthlyTaxSavings > 0 ? `- ${formatCurrencyDecimal(tb.monthlyTaxSavings)}` : '$0';
+            const netHousingCost = results.totalMonthly - tb.monthlyTaxSavings;
+            document.getElementById('netHousingCost').textContent = formatCurrencyDecimal(netHousingCost);
+            document.getElementById('summaryCashFlow').textContent =
+                formatCurrencyDecimal(totalIncome - netHousingCost);
+
+            // DTI display (uses PITI + HOA, not including utilities/maintenance)
+            document.getElementById('dtiValue').textContent = `${results.dti.toFixed(1)}%`;
+
+            const dtiIndicator = document.getElementById('dtiIndicator');
+            const dtiMessage = document.getElementById('dtiMessage');
+
+            dtiIndicator.className = 'dti-indicator';
+            if (results.dti <= 28) {
+                dtiIndicator.classList.add('dti-excellent');
+                dtiMessage.textContent = 'Excellent - Well within recommended limits';
+            } else if (results.dti <= 36) {
+                dtiIndicator.classList.add('dti-good');
+                dtiMessage.textContent = 'Good - Within conventional guidelines';
+            } else if (results.dti <= maxDTI) {
+                dtiIndicator.classList.add('dti-moderate');
+                dtiMessage.textContent = `At Limit - At your specified maximum DTI (${maxDTI}%)`;
+            } else {
+                dtiIndicator.classList.add('dti-high');
+                dtiMessage.textContent = 'High - May face difficulty qualifying';
+            }
+
+            // Scroll to results
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Initialize displays
+        updateDisplays();
+    </script>
+</body>
+</html>
